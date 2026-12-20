@@ -32,7 +32,7 @@ def create_outbreak_map():
     for place in outbreak_locations:
         folium.Marker(
             location=[place["lat"], place["lon"]],
-            popup=f"{place['name']} - {place['risk']}",
+            popup=f"{place['name']} - Example: {place['risk']}",
             tooltip=place["name"]
         ).add_to(outbreak_map)
 

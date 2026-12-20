@@ -14,7 +14,7 @@ from backend.hospital_dashboard import get_hospital_data
 # ---------------------------------------------------
 
 st.set_page_config(
-    page_title="EpiSense Dashboard",
+    page_title="HealthRadar Winter — AI-Powered Seasonal Health Intelligence",
     page_icon="🩺",
     layout="wide"
 )
@@ -89,11 +89,11 @@ section[data-testid="stSidebar"] {
 
 st.markdown("""
 <div class="main-title">
-🩺 EpiSense — AI Disease Prevention Dashboard
+🩺 HealthRadar Winter — AI-Powered Seasonal Health Intelligence
 </div>
 
 <div class="sub-title">
-Predict Early → Prevent Faster → Act Smarter
+Winter planning demo · Compare respiratory illness reports with air quality and seasonal weather.
 </div>
 """, unsafe_allow_html=True)
 
@@ -104,7 +104,7 @@ st.markdown("---")
 # SIDEBAR
 # ---------------------------------------------------
 
-st.sidebar.markdown("## Public Health Control Center")
+st.sidebar.markdown("## Winter health review")
 
 location = st.sidebar.selectbox(
     "Select Locality",
@@ -115,7 +115,7 @@ location = st.sidebar.selectbox(
 )
 
 disease = st.sidebar.selectbox(
-    "Select Disease",
+    "Select illness",
     [
         "Dengue",
         "Viral Fever",
@@ -123,6 +123,7 @@ disease = st.sidebar.selectbox(
     ]
 )
 
+st.sidebar.caption("Demo data only. No validated disease prediction or live health alerts.")
 analyze_button = st.sidebar.button("Analyze Outbreak")
 
 
@@ -154,7 +155,7 @@ if outbreak_data and (outbreak_data["location"], outbreak_data["disease"]) == (l
         st.metric("🦠 Disease", outbreak_data["disease"])
 
     with col3:
-        st.metric("📈 New Cases", outbreak_data["new_cases"])
+        st.metric("📈 Reported cases", outbreak_data["new_cases"])
 
     st.markdown("---")
 
@@ -164,11 +165,24 @@ if outbreak_data and (outbreak_data["location"], outbreak_data["disease"]) == (l
 
     st.markdown("""
     <div class="section-title">
-    📊 Outbreak Data Summary
+    📊 Seasonal health summary
     </div>
     """, unsafe_allow_html=True)
 
-    st.caption("Case totals include all matching report dates. Viral Fever uses the FEVER category.")
+    st.write(
+        f"**Air quality index** {outbreak_data['AQI']} · "
+        f"**Weather** {outbreak_data['weather_condition']} · "
+        f"**Humidity** {outbreak_data['humidity']} · "
+        f"**Rainfall** {outbreak_data['rainfall']}"
+    )
+    st.caption(
+        f"Live S3 retrieval of sample files · Weather dated {outbreak_data['weather_date']} · "
+        f"AQI dated {outbreak_data['aqi_date']}. These are separate snapshots, not a winter forecast."
+    )
+    st.caption(
+        "Cases sum all matching local sample reports from April 2026. "
+        "Viral Fever uses the broader FEVER category. The hospital list shows no live capacity."
+    )
     st.json(outbreak_data)
 
     st.markdown("---")
@@ -179,7 +193,7 @@ if outbreak_data and (outbreak_data["location"], outbreak_data["disease"]) == (l
 
     st.markdown("""
     <div class="section-title">
-    🤖 AI Government Recommendations
+    🤖 AI winter planning notes
     </div>
     """, unsafe_allow_html=True)
 
@@ -192,6 +206,7 @@ if outbreak_data and (outbreak_data["location"], outbreak_data["disease"]) == (l
                 st.session_state.recommendation = None
 
     if st.session_state.get("recommendation"):
+        st.caption("Model-generated discussion draft for review. No clinical validation.")
         st.write(st.session_state.recommendation)
     else:
         st.warning(
@@ -202,12 +217,12 @@ if outbreak_data and (outbreak_data["location"], outbreak_data["disease"]) == (l
     st.markdown("---")
 
     # -----------------------------------------------
-    # LIVE OUTBREAK MAP
+    # EXAMPLE MAP
     # -----------------------------------------------
 
     st.markdown("""
     <div class="section-title">
-    🗺 Outbreak Risk Map
+    🗺 Example risk map
     </div>
     """, unsafe_allow_html=True)
 
@@ -229,7 +244,7 @@ if outbreak_data and (outbreak_data["location"], outbreak_data["disease"]) == (l
 
     st.markdown("""
     <div class="section-title">
-    🏥 Clinical Monitoring & Hospital Readiness
+    🏥 Local hospital directory
     </div>
     """, unsafe_allow_html=True)
 
@@ -238,9 +253,9 @@ if outbreak_data and (outbreak_data["location"], outbreak_data["disease"]) == (l
     col1, col2 = st.columns(2)
 
     with col1:
-        st.markdown("### Hospital Availability")
+        st.markdown("### Listed hospitals")
         st.metric(
-            "Total Hospitals in Locality",
+            "Hospitals in sample",
             outbreak_data["total_hospitals"]
         )
 
@@ -255,5 +270,5 @@ if outbreak_data and (outbreak_data["location"], outbreak_data["disease"]) == (l
 
 else:
     st.info(
-        "Select locality and disease, then click Analyze Outbreak"
+        "Choose Respiratory Infection and a locality, then click Analyze Outbreak to review a winter planning scenario."
     )

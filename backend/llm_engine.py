@@ -3,20 +3,15 @@ import ollama
 
 def get_ai_recommendation(outbreak_data):
     prompt = f"""
-    You are a Government Public Health AI Officer.
-
-    Analyze the following outbreak data:
+    Draft short winter preparedness discussion notes for a Bengaluru demo.
+    These sample case totals span multiple possible report dates in April 2026.
+    Weather and AQI are separate sample snapshots. They may cover different dates.
+    Discuss the selected illness, respiratory surveillance, air quality and seasonal
+    weather as planning topics. Suggest data checks before making decisions.
+    Do not infer causation, predict outbreaks, assign risk scores, give medical
+    advice or describe these observations as current. State the limitations.
 
     {outbreak_data}
-
-    Give:
-    1. Outbreak Severity Score
-    2. Risk Level
-    3. Why outbreak is happening
-    4. Immediate government actions
-    5. Hospital preparation recommendations
-    6. Public awareness recommendations
-    7. Final executive summary
     """
 
     print("Sending prompt to Ollama...")

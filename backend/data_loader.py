@@ -97,6 +97,8 @@ def prepare_outbreak_summary(location, disease):
         "new_cases": int(clinical_filtered["new_cases_today"].sum()),
         "severe_cases": int(clinical_filtered["severe_cases"].sum()),
         "admissions": int(clinical_filtered["admissions"].sum()),
+        "weather_date": str(weather_filtered.iloc[0].get("date", "unknown")),
+        "aqi_date": str(aqi_filtered.iloc[0].get("date", "unknown")),
         "humidity": weather_filtered.iloc[0]["humidity"],
         "rainfall": weather_filtered.iloc[0]["rainfall"],
         "weather_condition": weather_filtered.iloc[0]["weather_condition"],

@@ -1,169 +1,115 @@
-# HealthRadar
+# HealthRadar Winter — AI-Powered Seasonal Health Intelligence
 
-"AI-Powered Disease Prevention & Outbreak Intelligence Platform"  
-Predict Early → Prevent Faster → Act Smarter
+**AWS Winter Hacks 2026 · Team 404 THINKERS · Bengaluru**
 
-## Team
-- **Team Name**: 404 THINKERS
-- **Members**:
-  - Bharatha K N
-  - Bhargav S Acharya
-  - Vibha D Naik
-  - B S Keerthikumari
+HealthRadar Winter is a Streamlit prototype for reviewing respiratory illness reports alongside air quality, weather and local hospital listings. It uses a winter planning scenario with historical sample data. The dashboard works without the optional local AI model.
 
-## Problem Statement
-Current Public Health Systems Are Reactive:
-- People get sick → Hospitals overflow → Government reacts → Too late
-- Issues: Delayed outbreak response, preventable deaths, poor resource allocation, blind vaccine deployment, high-risk communities suffer more
+## Winter problem and solution
 
-## Solution
-HealthRadar provides a comprehensive AI-powered platform for proactive disease prevention and outbreak intelligence.
+A team preparing for winter needs to know which localities have reported respiratory illness, what environmental observations are available and which hospitals are listed nearby. Separate files make it easy to overlook a gap between the observation dates.
 
-## Core Features
+Choose **KR Puram → Respiratory Infection → Analyze Outbreak**. The sample reports show 26 cases in April 2026. The first matching AQI observation is 140 on May 2. Seeing those dates together reveals a gap worth investigating before drawing conclusions about air quality and illness.
 
-### 1. Outbreak Detection Engine
-Predict outbreaks early using clinical, weather, and air quality data.
+## Features and innovation
 
-### 2. Vulnerability Heatmap
-Explore a map with illustrative risk markers. These markers are static.
+- Compare KR Puram and Whitefield using respiratory infection, viral fever or dengue reports.
+- Review reported cases, severe cases, admissions, humidity, rainfall, weather conditions and AQI.
+- Explore an illustrative Bengaluru map and a filtered hospital directory.
+- Ask local Phi-3 for winter planning questions and data checks. If Ollama is unavailable, the rest of the dashboard still works.
 
-### 3. Clinical Monitoring Dashboard
-Hospital reporting and validation system.
+The design separates shared environmental data from local clinical files. A team can replace either environmental CSV in S3 without distributing a new app build. The local model receives an aggregate summary, and the dashboard exposes the dates behind the comparison.
 
-### 4. AI Recommendation Engine
-Government action suggestions powered by local LLM.
+## Screenshots
 
-## System Architecture
+Captured from the running Streamlit application with live S3 reads and Ollama offline.
+
+| Respiratory review | Map and hospital directory |
+| --- | --- |
+| [![KR Puram sample case totals and dated air quality and weather observations](assets/winter-summary.png)](assets/winter-summary.png) | [![Bengaluru map and three listed hospitals in KR Puram](assets/winter-map.png)](assets/winter-map.png) |
+
+## Data sources and interpretation
+
+| Input | Source | Meaning |
+| --- | --- | --- |
+| Clinical reports | Local `data/raw/clinical_reports.csv` | April 25–26, 2026 demo reports. Totals sum all matching rows. |
+| Hospitals | Local `data/raw/hospital_master.csv` | Static sample names and types. Beds and capacity are unknown. |
+| Weather | S3 `weather_data.csv` | May 2–6, 2026 sample file at verification. First matching row per locality. |
+| Air quality | S3 `aqi_data.csv` | May 2–6, 2026 sample file at verification. First matching row per locality. |
+| Map | Folium and OpenStreetMap tiles | Simulated risk labels for KR Puram, Whitefield and Indiranagar are fixed in code. |
+
+Treat the supplied records as demonstration data. Their clinical and sensor provenance has not been independently verified. The S3 requests are live. The readings are historical examples outside winter. The app neither synchronizes dates nor selects the newest reading. Viral Fever maps to the broader `FEVER` code, Respiratory Infection to `RESPIRATORY`, and Dengue to `DENGUE`.
+
+## AWS integration
+
+Amazon S3 is the only AWS application service integrated here. On each analysis, [the data loader](backend/data_loader.py) creates a Boto3 S3 client in `ap-south-1` and calls `get_object` twice against `healthradar-bharath-winter`. Pandas reads each response stream in memory. The loader closes the streams and checks required columns.
+
+The AWS identity needs `s3:GetObject` on these two objects.
+
+- `arn:aws:s3:::healthradar-bharath-winter/weather_data.csv`
+- `arn:aws:s3:::healthradar-bharath-winter/aqi_data.csv`
+
+The app uses Boto3's default credential chain and makes no writes. Failed authentication, denied access, missing objects or invalid environmental inputs produce a dashboard error. Local weather and AQI copies are examples only. No automatic fallback or sensor ingestion runs.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Local["Local clinical and hospital CSVs"] --> Data["Python and pandas"]
+    S3["Amazon S3 · weather and AQI"] -->|Boto3 GetObject| Data
+    Data --> Summary["Locality and illness summary"]
+    Summary --> UI["Streamlit dashboard"]
+    Summary --> AI["Optional local Ollama · phi3"]
+    AI -->|Draft notes| UI
+    Map["Folium · static example markers"] --> UI
+    Local -->|Hospital directory| UI
 ```
-Local hospital and clinical CSVs + Amazon S3 weather and AQI CSVs
-    ↓
-Python Data Engine
-    ↓
-Local LLM (Ollama phi3)
-    ↓
-AI Recommendations
-    ↓
-Streamlit Dashboard
-    ↓
-Government Decision Support
+
+See [architecture.md](architecture.md) for execution order, session state and failure handling.
+
+## Tech stack and setup
+
+Python 3.11+ recommended, Streamlit, pandas, Boto3 with CRT support, Folium, streamlit-folium and the Ollama Python client. Run from the repository root.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
-## Technology Stack
+Use an authorized AWS profile or a role available to Boto3. For an existing named profile, run `export AWS_PROFILE=your-profile`. If using AWS CLI login sessions, run `aws login` before launch. No application `.env` file or Gemini key is required.
 
-### Frontend
-- Streamlit
-- Folium (maps)
+Without access to the team bucket, use your own private bucket in the same region, place the two sample files from `data/raw/` at its root and change `BUCKET` in `backend/data_loader.py`. Keep the two local clinical and hospital files in place.
 
-### Backend
-- Python
-- Pandas (data processing)
+```bash
+python -m streamlit run app.py
+```
 
-### AI Layer
-- Ollama (local LLM)
-- Phi-3 model
+Open [localhost:8501](http://localhost:8501). For optional AI notes, install [Ollama](https://ollama.com/download), start `ollama serve` if needed, then run `ollama pull phi3` in another terminal. Click **Analyze Outbreak** again.
 
-### Data Sources
-- Local CSV files for hospitals and clinical reports
-- Amazon S3 via Boto3 for weather and air quality
+### Verification
 
-## Prerequisites
-
-### System Requirements
-- Python 3.11+ recommended
-- Ollama is optional for the dashboard and required for AI recommendations.
-
-### Local Models Needed
-- **Phi-3**: A 3.8B parameter language model by Microsoft, optimized for local inference.
-  - Download and install via Ollama: `ollama pull phi3`
-
-## Installation
-
-1. **Clone the repository** (if applicable) or navigate to the project directory.
-
-2. **Install Python dependencies**:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-3. **Set up Ollama for AI recommendations (optional)**:
-   - Download Ollama from [ollama.ai](https://ollama.ai)
-   - Install it on your system
-   - Pull the Phi-3 model:
-     ```bash
-     ollama pull phi3
-     ```
-   - If the local service is stopped, run `ollama serve` in a separate terminal before pulling the model. When Ollama is unavailable, the dashboard still displays metrics, the map and hospital data. Click **Analyze Outbreak** again after starting the service.
-
-4. **Set up the data sources**
-
-   Keep `hospital_master.csv` and `clinical_reports.csv` in `data/raw/`. Each time you click **Analyze Outbreak**, Boto3 reads two objects from the root of `healthradar-bharath-winter` in `ap-south-1`.
-
-   | Object key | Required columns |
-   | --- | --- |
-   | `weather_data.csv` | `locality`, `humidity`, `rainfall`, `weather_condition` |
-   | `aqi_data.csv` | `locality`, `AQI` |
-
-   Include both KR Puram and Whitefield. The dashboard uses the first matching row in each file. Local copies of these two files are unused.
-
-5. **Configure AWS access**
-
-   Grant the application's AWS identity `s3:GetObject` on both objects.
-
-   - `arn:aws:s3:::healthradar-bharath-winter/weather_data.csv`
-   - `arn:aws:s3:::healthradar-bharath-winter/aqi_data.csv`
-
-   Boto3 uses its default credential chain. For local development, sign in with `aws login` using the AWS CLI or select an existing profile with `export AWS_PROFILE=my-profile`. The Boto3 CRT dependency supports AWS CLI login sessions. On AWS, use an IAM role. Keep credentials out of source code and version control.
-
-   If loading fails, the dashboard displays an error and skips the AI request. Check your AWS session, permissions, connection and object keys, then click **Analyze Outbreak** again.
-
-## Test the integration
-
-Run these commands from the project root. The automated tests simulate S3 and Ollama, including a dashboard retry after access is denied.
+Run the offline tests with simulated AWS and Ollama responses, then separately check real S3 access with an authorized profile.
 
 ```bash
 python -m unittest discover -s tests -v
+python -c 'from backend.data_loader import load_all_data; _, _, w, a = load_all_data(); print(len(w), "weather rows,", len(a), "AQI rows")'
 ```
 
-To verify live S3 access without starting Ollama, run the following with your AWS profile active.
+### Credential safety
 
-```bash
-python -c 'from backend.data_loader import load_all_data; _, _, weather, aqi = load_all_data(); print(len(weather), "weather rows,", len(aqi), "AQI rows")'
-```
+An earlier commit tracked a populated `GEMINI_API_KEY` in `.env`. Treat it as exposed and revoke or rotate it. Untracking protects future snapshots only. The value remains in earlier history. Keep credentials and private health records out of this repository.
 
-## How to Run
+## Limitations, impact and future scope
 
-1. **Start the Streamlit application**:
-   ```bash
-   streamlit run app.py
-   ```
+This prototype supports discussion and data-quality checks. It has no validated disease prediction, causal analysis, diagnostic capability, live capacity monitoring or automated alerts. AI drafts require human review. No reduction in illness or response time has been measured.
 
-2. **Access the dashboard**:
-   - Open your browser and go to `http://localhost:8501`
-   - The EpiSense Dashboard will load with outbreak monitoring and AI recommendations
+The immediate benefit is a single review screen that makes mismatched dates visible. Future work includes collecting verified winter data, aligning observations by date, checking reporting coverage and evaluating any proposed risk model against held-out outcomes before use.
 
-## Usage
+## Team, provenance and AI tools
 
-- **Outbreak Dashboard**: View totals across matching report dates. Viral Fever uses the broader FEVER code and Respiratory Infection uses RESPIRATORY
-- **Vulnerability Heatmap**: Interactive map showing high-risk areas
-- **Clinical Monitoring**: Hospital status and patient data
-- **AI Recommendations**: Get AI-powered suggestions for government actions
+**404 THINKERS** · Bharatha K N, Bhargav S Acharya, Vibha D Naik and B S Keerthikumari. These names come from the original README and [HealthRadar presentation](pdf/HEALTHRADAR.pdf).
 
-## Real-World Impact
-
-HealthRadar helps governments:
-- Prevent outbreaks early
-- Reduce preventable deaths
-- Optimize vaccines and resources
-- Improve hospital readiness
-- Protect vulnerable communities
-- Transition from reactive to preventive healthcare
-
-## Future Scope
-
-- Real-time Google Trends integration
-- Live AQI and weather APIs
-- District-level government deployment
-- Multilingual citizen alerts
-- SMS outbreak warnings
-- State-wide outbreak monitoring
-- National disease intelligence platform
+- **Original HealthRadar** supplied the Streamlit interface, sample CSVs, outbreak summaries, hospital directory, map and Ollama code. The supplied `HealthRadar-main.zip` carries archive identifier `bdbdb4b821fd601dc1d9017b2fe04e7e48af67c6`. Its loader read all four CSVs locally. The archive is the baseline for this adaptation.
+- **Winter repository history** begins with `d9b3f8a` on December 20, 2026, already containing the S3 adaptation and tests. Commit `351330b` on the same date includes dashboard resilience and clinical matching changes. These dates describe this repository's commits. They do not establish when the original project began.
+- **Winter finalization** adds seasonal framing, dated environmental snapshots, explicit sample labels, a revised planning prompt, screenshots, documentation and credential hygiene. It retains the original interface and sample records.
+- **AI disclosure** OpenAI Codex assisted with integration, debugging, tests and documentation. Ollama runs Phi-3 locally when available. The earlier presentation mentions Antigravity and Gemini. Gemini is absent from the current runtime.

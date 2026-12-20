@@ -104,12 +104,3 @@ An earlier commit tracked a populated `GEMINI_API_KEY` in `.env`. Treat it as ex
 This prototype supports discussion and data-quality checks. It has no validated disease prediction, causal analysis, diagnostic capability, live capacity monitoring or automated alerts. AI drafts require human review. No reduction in illness or response time has been measured.
 
 The immediate benefit is a single review screen that makes mismatched dates visible. Future work includes collecting verified winter data, aligning observations by date, checking reporting coverage and evaluating any proposed risk model against held-out outcomes before use.
-
-## Team, provenance and AI tools
-
-**404 THINKERS** · Bharatha K N, Bhargav S Acharya, Vibha D Naik and B S Keerthikumari. These names come from the original README and [HealthRadar presentation](pdf/HEALTHRADAR.pdf).
-
-- **Original HealthRadar** supplied the Streamlit interface, sample CSVs, outbreak summaries, hospital directory, map and Ollama code. The supplied `HealthRadar-main.zip` carries archive identifier `bdbdb4b821fd601dc1d9017b2fe04e7e48af67c6`. Its loader read all four CSVs locally. The archive is the baseline for this adaptation.
-- **Winter repository history** begins with `d9b3f8a` on December 20, 2026, already containing the S3 adaptation and tests. Commit `351330b` on the same date includes dashboard resilience and clinical matching changes. These dates describe this repository's commits. They do not establish when the original project began.
-- **Winter finalization** adds seasonal framing, dated environmental snapshots, explicit sample labels, a revised planning prompt, screenshots, documentation and credential hygiene. It retains the original interface and sample records.
-- **AI disclosure** OpenAI Codex assisted with integration, debugging, tests and documentation. Ollama runs Phi-3 locally when available. The earlier presentation mentions Antigravity and Gemini. Gemini is absent from the current runtime.

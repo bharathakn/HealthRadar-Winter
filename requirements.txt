@@ -1,0 +1,6 @@
+streamlit
+streamlit-folium
+pandas
+ollama
+folium
+boto3[crt]>=1.42

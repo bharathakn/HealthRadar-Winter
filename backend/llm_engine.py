@@ -21,7 +21,7 @@ def get_ai_recommendation(outbreak_data):
 
     print("Sending prompt to Ollama...")
 
-    response = ollama.chat(
+    response = ollama.Client(timeout=90).chat(
         model="phi3",
         messages=[
             {

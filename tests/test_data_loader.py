@@ -76,3 +76,29 @@ class DataLoaderTests(TestCase):
             self.assertFalse(app.error)
             self.assertEqual(app.metric[0].value, "KR Puram")
             ai.assert_called_once()
+
+    def test_dashboard_survives_ollama_outage_and_rerun(self, client):
+        client.return_value.get_object.side_effect = [
+            csv_response(WEATHER), csv_response("locality,AQI\nKR Puram,42\n")
+        ]
+        with patch("backend.llm_engine.get_ai_recommendation", side_effect=ConnectionError) as ai:
+            app = AppTest.from_file(str(Path("app.py").resolve()), default_timeout=15).run()
+            app.sidebar.button[0].click().run()
+            self.assertFalse(app.exception)
+            self.assertIn("Ollama", app.warning[0].value)
+            self.assertEqual(app.metric[2].value, "14")
+            self.assertTrue(app.dataframe)
+            app.run()
+            self.assertEqual(app.metric[2].value, "14")
+            ai.assert_called_once()
+            app.sidebar.selectbox[1].select("Viral Fever").run()
+            self.assertFalse(app.metric)
+
+    def test_clinical_codes_match_dropdown_labels(self, client):
+        for label, expected in [("Dengue", 14), ("Viral Fever", 47), ("Respiratory Infection", 26)]:
+            with self.subTest(label=label):
+                client.return_value.get_object.side_effect = [
+                    csv_response(WEATHER), csv_response("locality,AQI\nKR Puram,42\n")
+                ]
+                summary = prepare_outbreak_summary("KR Puram", label)
+                self.assertEqual(summary["new_cases"], expected)

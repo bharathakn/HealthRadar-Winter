@@ -25,7 +25,7 @@ HealthRadar provides a comprehensive AI-powered platform for proactive disease p
 Predict outbreaks early using clinical, weather, and air quality data.
 
 ### 2. Vulnerability Heatmap
-Identify high-risk neighborhoods with interactive maps.
+Explore a map with illustrative risk markers. These markers are static.
 
 ### 3. Clinical Monitoring Dashboard
 Hospital reporting and validation system.
@@ -70,7 +70,7 @@ Government Decision Support
 
 ### System Requirements
 - Python 3.11+ recommended
-- Ollama installed and running
+- Ollama is optional for the dashboard and required for AI recommendations.
 
 ### Local Models Needed
 - **Phi-3**: A 3.8B parameter language model by Microsoft, optimized for local inference.
@@ -85,14 +85,14 @@ Government Decision Support
    pip install -r requirements.txt
    ```
 
-3. **Install and setup Ollama**:
+3. **Set up Ollama for AI recommendations (optional)**:
    - Download Ollama from [ollama.ai](https://ollama.ai)
    - Install it on your system
    - Pull the Phi-3 model:
      ```bash
      ollama pull phi3
      ```
-   - Ensure Ollama is running in the background
+   - If the local service is stopped, run `ollama serve` in a separate terminal before pulling the model. When Ollama is unavailable, the dashboard still displays metrics, the map and hospital data. Click **Analyze Outbreak** again after starting the service.
 
 4. **Set up the data sources**
 
@@ -143,7 +143,7 @@ python -c 'from backend.data_loader import load_all_data; _, _, weather, aqi = l
 
 ## Usage
 
-- **Outbreak Dashboard**: View current outbreak data and predictions
+- **Outbreak Dashboard**: View totals across matching report dates. Viral Fever uses the broader FEVER code and Respiratory Infection uses RESPIRATORY
 - **Vulnerability Heatmap**: Interactive map showing high-risk areas
 - **Clinical Monitoring**: Hospital status and patient data
 - **AI Recommendations**: Get AI-powered suggestions for government actions

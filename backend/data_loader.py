@@ -64,9 +64,12 @@ def load_all_data():
 def prepare_outbreak_summary(location, disease):
     hospital_df, clinical_df, weather_df, aqi_df = load_all_data()
 
+    disease_code = {"Viral Fever": "FEVER", "Respiratory Infection": "RESPIRATORY"}.get(
+        disease, disease.upper()
+    )
     clinical_filtered = clinical_df[
         (clinical_df["locality"] == location) &
-        (clinical_df["disease_type"] == disease)
+        clinical_df["disease_type"].str.strip().str.upper().isin([disease.upper(), disease_code])
     ]
 
     weather_filtered = weather_df[
@@ -99,7 +102,11 @@ def prepare_outbreak_summary(location, disease):
         "weather_condition": weather_filtered.iloc[0]["weather_condition"],
         "AQI": aqi,
         "total_hospitals": len(hospital_filtered),
-        "hospital_status": "Hospitals reporting unusual surge"
+        "hospital_status": (
+            "Above-usual cases reported"
+            if clinical_filtered["higher_than_usual"].astype(str).str.upper().eq("TRUE").any()
+            else "No above-usual flag in matching reports"
+        )
     }
 
     return outbreak_summary

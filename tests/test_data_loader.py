@@ -3,7 +3,12 @@ from pathlib import Path
 from unittest import TestCase
 from unittest.mock import call, patch
 
-from botocore.exceptions import ClientError, EndpointConnectionError, NoCredentialsError
+from botocore.exceptions import (
+    ClientError,
+    EndpointConnectionError,
+    LoginRefreshRequired,
+    NoCredentialsError,
+)
 from streamlit.testing.v1 import AppTest
 
 from backend.data_loader import EnvironmentalDataError, load_all_data, prepare_outbreak_summary
@@ -38,6 +43,14 @@ class DataLoaderTests(TestCase):
         client.side_effect = NoCredentialsError()
         with self.assertRaisesRegex(EnvironmentalDataError, "credentials"):
             load_all_data()
+
+    def test_expired_login_uses_local_environmental_data(self, client):
+        client.side_effect = LoginRefreshRequired()
+        hospital, clinical, weather, aqi = load_all_data()
+        self.assertGreater(len(hospital), 0)
+        self.assertGreater(len(clinical), 0)
+        self.assertGreater(len(weather), 0)
+        self.assertGreater(len(aqi), 0)
 
     def test_aws_errors(self, client):
         for error, message in [

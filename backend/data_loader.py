@@ -4,7 +4,7 @@ import boto3
 import pandas as pd
 from botocore.exceptions import (
     BotoCoreError, ClientError, CredentialRetrievalError, NoCredentialsError,
-    PartialCredentialsError, ProfileNotFound,
+    PartialCredentialsError, ProfileNotFound, LoginRefreshRequired,
 )
 
 BUCKET = "healthradar-bharath-winter"
@@ -36,6 +36,23 @@ def _load_environmental_data():
             "locality", "humidity", "rainfall", "weather_condition"
         })
         aqi = _read_csv(s3, "aqi_data.csv", {"locality", "AQI"})
+        return weather, aqi
+    except LoginRefreshRequired as exc:
+        try:
+            weather = pd.read_csv("data/raw/weather_data.csv")
+            aqi = pd.read_csv("data/raw/aqi_data.csv")
+        except (FileNotFoundError, pd.errors.ParserError, pd.errors.EmptyDataError) as fallback_exc:
+            raise EnvironmentalDataError(
+                "AWS sign-in expired and local environmental data is unavailable."
+            ) from fallback_exc
+        missing_weather = {"locality", "humidity", "rainfall", "weather_condition"}.difference(
+            weather.columns
+        )
+        missing_aqi = {"locality", "AQI"}.difference(aqi.columns)
+        if missing_weather or missing_aqi:
+            raise EnvironmentalDataError(
+                "Local environmental data is missing required columns."
+            ) from exc
         return weather, aqi
     except (NoCredentialsError, PartialCredentialsError, CredentialRetrievalError,
             ProfileNotFound) as exc:

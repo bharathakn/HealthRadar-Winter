@@ -97,7 +97,7 @@ python -c 'from backend.data_loader import load_all_data; _, _, w, a = load_all_
 
 ### Credential safety
 
-An earlier commit tracked a populated `GEMINI_API_KEY` in `.env`. Treat it as exposed and revoke or rotate it. Untracking protects future snapshots only. The value remains in earlier history. Keep credentials and private health records out of this repository.
+No credentials belong in tracked files. The exposed `GEMINI_API_KEY` was removed from Git history; revoke or rotate the old key. Store replacements in an ignored local `.env` or the deployment platform's secret manager. Keep credentials and private health records out of this repository.
 
 ## Limitations, impact and future scope
 
